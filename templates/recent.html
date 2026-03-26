@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+<title>Recently Played</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<div class="top-nav">
+
+    <div class="logo">
+        🎵 Music Recommender
+    </div>
+
+    <div class="nav-right">
+        <a href="/trending" class="trending-btn">🔥 Trending</a>
+        <a href="/recent" class="trending-btn">🕒 Recent</a>
+        <a href="/favorites" class="trending-btn">❤️ Favorites</a>
+    </div>
+
+</div>
+
+<div class="container">
+
+<h1>🕒 Recently Played</h1>
+
+<div id="recentContainer" class="song-container"></div>
+
+<!-- BACK -->
+<div class="back-wrapper">
+    <button onclick="window.location.href='/'" class="back-btn">
+        ⬅ Back to Home
+    </button>
+</div>
+
+</div>
+
+<script src="/static/script.js"></script>
+
+<script>
+function loadRecent(){
+
+    let recent = JSON.parse(localStorage.getItem("recentlyPlayed")) || [];
+
+    let container = document.getElementById("recentContainer");
+    container.innerHTML = "";
+
+    if(recent.length === 0){
+        container.innerHTML = "<p>No recently played songs 🎧</p>";
+        return;
+    }
+
+    recent.forEach(r => {
+
+        let card = document.createElement("div");
+        card.classList.add("song-card");
+
+        card.innerHTML = `
+            <div class="video-wrapper"
+                onclick="playVideo('${r.video}', '${r.song}', '${r.artist}', '${r.image}')">
+                <img src="${r.image}" class="album-img">
+                <div class="play-button">▶</div>
+            </div>
+
+            <h3>${r.song}</h3>
+            <p class="artist">${r.artist}</p>
+        `;
+
+        container.appendChild(card);
+    });
+}
+
+loadRecent();
+</script>
+
+</body>
+</html>

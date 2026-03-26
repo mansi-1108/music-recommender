@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>My Favorites</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>❤️ My Favorite Songs</h1>
+
+    <!-- 🎯 SORT DROPDOWN -->
+    <div class="fav-controls">
+        <select id="sortFavs" onchange="loadFavorites()">
+            <option value="default">Sort: Default</option>
+            <option value="az">Sort: A → Z</option>
+        </select>
+    </div>
+
+    <!-- 🎵 FAVORITES LIST -->
+    <div id="favoritesContainer" class="song-container"></div>
+
+    <!-- 🔙 BACK BUTTON -->
+    <div class="back-wrapper">
+        <button onclick="window.location.href='/'" class="back-btn">
+            ⬅ Home
+        </button>
+    </div>
+
+</div>
+
+<script src="/static/script.js"></script>
+
+<script>
+
+// ===============================
+// ❤️ LOAD FAVORITES (UPDATED)
+// ===============================
+function loadFavorites(){
+
+    let favs = JSON.parse(localStorage.getItem("favorites")) || [];
+
+    // 🎯 SORTING
+    let sortOption = document.getElementById("sortFavs")?.value || "default";
+
+    if (sortOption === "az") {
+        favs.sort((a, b) => a.song.localeCompare(b.song));
+    }
+
+    let container = document.getElementById("favoritesContainer");
+    container.innerHTML = "";
+
+    if(favs.length === 0){
+        container.innerHTML = "<p>No favorites yet 😢</p>";
+        return;
+    }
+
+    favs.forEach(f => {
+
+        let card = document.createElement("div");
+        card.classList.add("song-card");
+
+        card.innerHTML = `
+
+            <!-- ❤️ FAVORITE TOGGLE -->
+            <button class="fav-btn saved"
+                onclick="toggleFavorite(event, this, '${f.song}', '${f.artist}', '${f.image}', '${f.video}')">
+                ❤️
+            </button>
+
+            <!-- ▶ PLAY -->
+            <div class="video-wrapper" onclick="playVideo('${f.video || ''}')">
+                <img src="${f.image}" class="album-img">
+                <div class="play-button">▶</div>
+            </div>
+
+            <!-- INFO -->
+            <h3>${f.song}</h3>
+            <p class="artist">${f.artist}</p>
+        `;
+
+        container.appendChild(card);
+    });
+}
+
+// Load on page start
+loadFavorites();
+
+</script>
+
+</body>
+</html>

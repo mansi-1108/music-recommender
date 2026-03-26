@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Recommendations</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<div class="top-nav">
+
+    <div class="logo">
+        <div class="note">🎵</div>
+        <div>Music Recommender</div>
+    </div>
+
+    <div class="nav-right">
+        <a href="/trending" class="trending-btn">🔥 Trending</a>
+        <a href="/favorites" class="trending-btn">❤️ Favorites</a>
+    </div>
+
+</div>
+
+<div class="container">
+
+    <!-- HEADER -->
+    <div class="result-header">
+
+        <div class="title-row">
+            <h1 class="title">🎵 Recommend Songs</h1>
+        </div>
+
+        <p class="subtitle">
+            Because you searched:
+            <span class="highlight">{% if trending_page %}🔥 Trending Now{% else %}{{ song }}{% endif %}</span>
+        </p>
+
+        <!-- TRENDING CONTROLS -->
+        {% if trending_page %}
+        <form method="get" action="/trending" class="filter-bar">
+
+            <span class="trending-label"><span class="trending-icon">⚡</span>Sort by</span>
+
+            <select name="sort" onchange="this.form.submit()" class="sort-dropdown">
+                <option value="popularity" {% if sort_by=='popularity' %}selected{% endif %}>
+                    🔥 Most Popular
+                </option>
+                <option value="recent" {% if sort_by=='recent' %}selected{% endif %}>
+                    🆕 Most Recent
+                </option>
+                <option value="az" {% if sort_by=='az' %}selected{% endif %}>🔤 A → Z</option>
+                <option value="za" {% if sort_by=='za' %}selected{% endif %}>🔡 Z → A</option>
+            </select>
+
+        </form>
+        {% endif %}
+
+    </div>
+
+    <!-- DID YOU MEAN -->
+    {% if suggestion %}
+    <div style="margin-bottom:18px;">
+        <p>
+            ❓ Did you mean:
+            <strong style="color:#1db954;">{{ suggestion }}</strong>
+        </p>
+    </div>
+    {% endif %}
+
+    <!-- SONG LIST -->
+    <div class="song-container">
+
+        {% if recommendations %}
+
+            {% for rec in recommendations %}
+
+            <div class="song-card">
+
+                <!-- Favorite -->
+                <button 
+                    class="fav-btn {% if rec.saved %}saved{% endif %}" 
+                   onclick="toggleFavorite(event, this, '{{rec[0]}}', '{{rec[1]}}', '{{rec[5]}}', '{{rec[4]}}')">
+                    ❤️
+                </button>
+
+                <!-- Video -->
+                <div class="video-wrapper" onclick="playVideo('{{rec[4]}}', '{{rec[0]}}', '{{rec[1]}}', '{{rec[5]}}')">
+                    <img src="{{rec[5]}}" class="album-img" alt="Album art">
+                    <div class="play-button">▶</div>
+                </div>
+
+                <!-- Info -->
+                <h3>{{rec[0]}}</h3>
+                <p class="artist">{{rec[1]}}</p>
+                <p class="album">{{rec[2]}}</p>
+
+                <p class="popularity">
+                    ⭐ Popularity {{rec[3]}}
+                </p>
+
+                <!-- Reasons -->
+                {% if rec[6] %}
+                <div class="reason-box">
+                    <small>Because:</small><br>
+                    {% for r in rec[6] %}
+                        <span class="reason">{{ r }}</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+            </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p>No recommendations found 😢</p>
+
+        {% endif %}
+
+    </div>
+
+    <!-- BACK BUTTON -->
+    <div class="back-wrapper">
+        <button onclick="window.location.href='/'" class="back-btn">
+    ⬅ Home
+</button>
+    </div>
+
+</div>
+
+<script src="/static/script.js"></script>
+
+</body>
+</html>

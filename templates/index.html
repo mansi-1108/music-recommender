@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Music Recommender</title>
+
+    <link rel="stylesheet" href="/static/style.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* 🎯 Tooltip Styling */
+        .video-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        .tooltip {
+            visibility: hidden;
+            background: #333;
+            color: #fff;
+            text-align: center;
+            padding: 6px 10px;
+            border-radius: 6px;
+            position: absolute;
+            bottom: 110%; /* above the button */
+            left: 50%;
+            transform: translateX(-50%);
+            white-space: nowrap;
+            font-size: 12px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 10;
+        }
+
+        .video-wrapper:hover .tooltip {
+            visibility: visible;
+            opacity: 1;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- ✅ NAVBAR -->
+<div class="top-nav">
+
+    <div class="logo">
+        🎵 Music Recommender
+    </div>
+
+    <div class="nav-right">
+        <a href="/trending" class="trending-btn">🔥 Trending</a>
+        <a href="/recent" class="trending-btn">🕒 Recent</a>
+        <a href="/favorites" class="trending-btn">❤️ Favorites</a>
+    </div>
+
+</div>
+
+
+<!-- ✅ MAIN CONTAINER -->
+<div class="container">
+
+    <h1>🎵 Find Your Song</h1>
+    <p style="color:#aaa; margin-bottom:10px;">
+        Type a song name to get recommendations
+    </p>
+
+    <!-- 🎯 FORM -->
+    <form action="/recommend" method="post" class="main-form">
+
+        <!-- 🔍 SEARCH -->
+        <input 
+            type="text"
+            name="song"
+            id="searchBox"
+            placeholder="Search song like Spotify..."
+            autocomplete="off"
+            required
+        >
+
+        <div id="suggestions"></div>
+
+        <!-- 🎛 FILTERS ROW -->
+        <div class="filters-row">
+
+            <!-- 😊 MOOD -->
+            <div>
+                <h3>Mood</h3>
+                <div class="mood-options">
+
+                    <label>
+                        <input type="radio" name="mood" value="happy">
+                        😊 Happy
+                    </label>
+
+                    <label>
+                        <input type="radio" name="mood" value="sad">
+                        😢 Sad
+                    </label>
+
+                    <label>
+                        <input type="radio" name="mood" value="chill">
+                        😌 Chill
+                    </label>
+
+                </div>
+            </div>
+
+            <!-- 🎧 GENRE -->
+            <div>
+                <h3>Genre</h3>
+                <select name="genre" id="genre">
+                    <option value="">All</option>
+                    <option value="pop">Pop</option>
+                    <option value="rock">Rock</option>
+                    <option value="hip hop">Hip Hop</option>
+                    <option value="edm">EDM</option>
+                </select>
+            </div>
+
+        </div>
+
+        <!-- ⭐ POPULARITY -->
+        <div>
+            <h3>Popularity</h3>
+            <input 
+                type="range" 
+                name="popularity" 
+                min="0" 
+                max="100" 
+                value="0" 
+                id="popSlider"
+                oninput="updateSliderValue(this.value)"
+            >
+            <p style="font-size:12px;">Min: <span id="popValue">0</span></p>
+        </div>
+
+        <!-- ⚡ TEMPO -->
+        <div>
+            <h3>Tempo</h3>
+            <select name="tempo">
+                <option value="">All</option>
+                <option value="slow">Slow (&lt; 90 BPM)</option>
+                <option value="medium">Medium (90–120 BPM)</option>
+                <option value="fast">Fast (&gt; 120 BPM)</option>
+            </select>
+        </div>
+
+        <!-- 🚀 BUTTON (sticky via CSS) -->
+        <button type="submit" class="recommend-btn">
+            🔍 Recommend
+        </button>
+
+    </form>
+
+    <!-- 🕒 Recently Played Section -->
+    <!-- <h2 style="margin-top:40px;">🕒 Recently Played</h2>
+    <div id="homeRecent" class="song-container"></div>
+
+</div> -->
+
+
+<script src="/static/script.js"></script>
+
+<!-- 🎯 SLIDER VALUE SCRIPT -->
+<script>
+function updateSliderValue(val){
+    document.getElementById("popValue").innerText = val;
+}
+</script>
+
+<!-- 🕒 Recently Played Loader -->
+<script>
+function loadHomeRecent(){
+
+    let recent = JSON.parse(localStorage.getItem("recentlyPlayed")) || [];
+
+    let container = document.getElementById("homeRecent");
+    if (!container) return;
+
+    container.innerHTML = "";
+
+    if(recent.length === 0){
+        container.innerHTML = "<p style='color:#aaa;'>Play songs to see history 🎧</p>";
+        return;
+    }
+
+    recent.slice(0,4).forEach(r => {
+
+        let card = document.createElement("div");
+        card.classList.add("song-card");
+
+        card.innerHTML = `
+            <div class="video-wrapper"
+                onclick="playVideo('${r.video}', '${r.song}', '${r.artist}', '${r.image}')">
+                <img src="${r.image}" class="album-img">
+                <div class="play-button">▶</div>
+                <span class="tooltip">Click to play 🎧</span>
+            </div>
+
+            <h3>${r.song}</h3>
+            <p class="artist">${r.artist}</p>
+        `;
+
+        container.appendChild(card);
+    });
+}
+
+loadHomeRecent();
+</script>
+
+</body>
+</html>
